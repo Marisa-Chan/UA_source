@@ -1178,60 +1178,6 @@ void NC_STACK_ypatank::ApplyImpulse(bact_arg83 *arg)
         _position = v24;
 }
 
-void NC_STACK_ypatank::ypatank_func87__sub0(NC_STACK_ypabact *bact2)
-{
-    int v23 = (float)bact2->_energy_max * 0.7;
-
-    if ( v23 < 10000 )
-        v23 = 10000;
-
-    if ( v23 > 25000 )
-        v23 = 25000;
-
-    float v3 = (float)bact2->_scale_time * 0.2 / (float)v23 * (float)bact2->_energy_max;
-
-    if ( v3 + _energy > _energy_max )
-    {
-        NC_STACK_yparobo *robo = _host_station;
-
-        _energy = _energy_max;
-
-        int v10 = (int)v3 - (_energy_max - _energy);
-
-        if ( v10 + robo->_energy > robo->_energy_max )
-        {
-            int v13 = robo->_energy;
-
-            robo->_energy = robo->_energy_max;
-            int v14 = v10 - (robo->_energy_max - v13);
-            int v16 = v14 + robo->_roboEnergyLife;
-
-            if ( v16 >= robo->_energy_max )
-            {
-                int v17 = robo->_roboEnergyLife;
-                robo->_roboEnergyLife = robo->_energy_max;
-
-                robo->_roboEnergyMove += v14 - (robo->_energy_max - v17);
-
-                if ( robo->_roboEnergyMove > robo->_energy_max )
-                    robo->_roboEnergyMove = robo->_energy_max;
-            }
-            else
-            {
-                robo->_roboEnergyLife = v16;
-            }
-        }
-        else
-        {
-            robo->_energy = v10 + robo->_energy;
-        }
-    }
-    else
-    {
-        _energy = v3 + _energy;
-    }
-}
-
 size_t NC_STACK_ypatank::CollisionWithBact(int arg)
 {
     int v105 = 0;
@@ -1319,7 +1265,7 @@ size_t NC_STACK_ypatank::CollisionWithBact(int arg)
 
                             if ( v114 && v126 < v115 )
                             {
-                                ypatank_func87__sub0(v12);
+                                ConsumeEnergyBlob(v12);
 
                                 v12->_scale_time = -1;
 

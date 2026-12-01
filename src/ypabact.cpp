@@ -4061,57 +4061,57 @@ size_t NC_STACK_ypabact::CrashOrLand(bact_arg86 *arg)
     return 0;
 }
 
-
-void CollisionWithBact__sub0(NC_STACK_ypabact *bact, NC_STACK_ypabact *a2)
+void NC_STACK_ypabact::ConsumeEnergyBlob(NC_STACK_ypabact *bact2)
 {
-    int v2 = (int)((float)a2->_energy_max * 0.7);
+    int limit = (float)bact2->_energy_max * 0.7;
 
-    if ( v2 < 10000 )
-        v2 = 10000;
+    if ( limit < 10000 )
+        limit = 10000;
 
-    if ( v2 > 25000 )
-        v2 = 25000;
+    if ( limit > 25000 )
+        limit = 25000;
 
-    int v3 = (float)a2->_scale_time * 0.2 / (float)v2 * (float)a2->_energy_max;
+    int gained_energy = (float)bact2->_scale_time * 0.2 / (float)limit * (float)bact2->_energy_max;
 
-    if ( bact->_energy + v3 > bact->_energy_max )
+    // Only replenish the unit's own energy if it's fit
+    if ( gained_energy + _energy <= _energy_max )
     {
-        NC_STACK_yparobo *robo = bact->_host_station;
-
-        int v10 = v3 - (bact->_energy_max - bact->_energy);
-
-        bact->_energy = bact->_energy_max;
-
-        if ( robo->_energy + v10 > robo->_energy_max )
-        {
-            int v14 = v10 - (robo->_energy_max - robo->_energy);
-
-            robo->_energy = robo->_energy_max;
-
-            if ( robo->_roboEnergyLife + v14 >= robo->_energy_max )
-            {
-                robo->_roboEnergyMove += v14 - (robo->_energy_max - robo->_roboEnergyLife);
-
-                robo->_roboEnergyLife = robo->_energy_max;
-
-                if ( robo->_roboEnergyMove > robo->_energy_max )
-                    robo->_roboEnergyMove = robo->_energy_max;
-            }
-            else
-            {
-                robo->_roboEnergyLife += v14;
-            }
-        }
-        else
-        {
-            robo->_energy += v10;
-        }
+        _energy += gained_energy;
+        return;
     }
-    else
+
+    NC_STACK_yparobo *robo = _host_station;
+
+    int overflow = (int)gained_energy - (_energy_max - _energy);
+    _energy = _energy_max;
+
+    // Replenish the HS main hull energy if it's fit
+    if ( overflow + robo->_energy <= robo->_energy_max )
     {
-        bact->_energy += v3;
+        robo->_energy += overflow;
+        return;
     }
+
+    overflow -= (robo->_energy_max - robo->_energy);
+    robo->_energy = robo->_energy_max;
+
+    // Add the HS life energy
+    if (overflow + robo->_roboEnergyLife <= robo->_energy_max)
+    {
+        robo->_roboEnergyLife += overflow;
+        return;
+    }
+
+    overflow -= (robo->_energy_max - robo->_roboEnergyLife);
+    robo->_roboEnergyLife = robo->_energy_max;
+
+    robo->_roboEnergyMove += overflow;
+
+    // Add remaining overflow into the HS movement energy
+    if ( robo->_roboEnergyMove > robo->_energy_max )
+        robo->_roboEnergyMove = robo->_energy_max;
 }
+
 
 size_t NC_STACK_ypabact::CollisionWithBact(int arg)
 {
@@ -4189,7 +4189,7 @@ size_t NC_STACK_ypabact::CollisionWithBact(int arg)
                     }
                     else
                     {
-                        CollisionWithBact__sub0(this, bnode);
+                        ConsumeEnergyBlob(bnode);
 
                         bnode->_scale_time = -1;
 

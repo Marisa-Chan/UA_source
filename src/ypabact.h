@@ -552,7 +552,9 @@ public:
     bool IsParentMyRobo() const;
     
     void CopyWaypointsStuff(NC_STACK_ypabact *bact);
-    
+
+    void ConsumeEnergyBlob(NC_STACK_ypabact *bact2);
+
     World::RefBactList &GetKidList() { return _kidList; }
     
 
