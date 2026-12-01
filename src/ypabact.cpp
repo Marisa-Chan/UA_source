@@ -5064,7 +5064,7 @@ size_t NC_STACK_ypabact::CheckFireAI(bact_arg101 *arg)
             }
             else
             {
-                v32 = 3.0625;
+                v32 = 40.0;
             }
         }
         else
