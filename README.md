@@ -3,7 +3,7 @@
 
 Opensource reimplementation of **UrbanAssault** engine. You needed copy of original game files for play.
 
-**License** GPLv2
+**License** MPL 2.0 for better usage
 
 <a href="https://scan.coverity.com/projects/marisa-chan-ua_source">
   <img alt="Coverity Scan Build Status"
